@@ -1,0 +1,28 @@
+[project]
+name = "agent-eval-harness"
+version = "0.1.0"
+description = "Planner/executor multi-agent system over A2A with a golden-dataset LLM-as-judge eval harness"
+requires-python = ">=3.11"
+dependencies = [
+    "langgraph>=0.2",
+    "a2a-sdk>=0.1",
+    "mcp>=1.0",
+    "anthropic>=0.40",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+    "pytest-asyncio>=0.24",
+]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["test"]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["agents*", "eval*"]
