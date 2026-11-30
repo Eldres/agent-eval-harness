@@ -2,7 +2,9 @@ import asyncio
 import json
 import uuid
 
+import httpx
 from a2a.client import ClientConfig, create_client
+from a2a.client.errors import A2AError
 from a2a.types import Message, Part, Role, SendMessageRequest
 
 from agents.executor.graph import TriageResult
@@ -32,7 +34,7 @@ class ExecutorA2AClient:
                     result_payload = await self._send(client, task)
                 finally:
                     await client.close()
-        except (ConnectionError, OSError, TimeoutError) as exc:
+        except (ConnectionError, OSError, TimeoutError, httpx.HTTPError, A2AError) as exc:
             return TriageResult(status="error", fields=None, note=f"executor unreachable: {exc}")
 
         if result_payload is None:
