@@ -153,6 +153,11 @@ platform's GitHub and Linear endpoints reachable):
 python -m eval.ci_gate
 ```
 
+## Status
+
+Test PR open to trigger the CI workflow for the first time (plan Task 9,
+Steps 2-3) - will be removed once confirmed working.
+
 ## Results
 
 No CI run has completed against the real deployed connector platform yet.
