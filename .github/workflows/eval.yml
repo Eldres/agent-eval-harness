@@ -4,7 +4,7 @@ on:
   pull_request:
 
 permissions:
-  contents: read
+  contents: write
   pull-requests: write
 
 jobs:
@@ -20,6 +20,8 @@ jobs:
       GITHUB_SHA: ${{ github.sha }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.head_ref }}
 
       - uses: actions/setup-python@v5
         with:
@@ -53,6 +55,18 @@ jobs:
               issue_number: context.issue.number,
               body: `Triage eval task_completion_rate: **${rate}**`,
             });
+
+      - name: Commit drift log
+        if: always() && steps.eval.outputs.task_completion_rate != ''
+        run: |
+          if git diff --quiet -- eval/drift_log.json; then
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add eval/drift_log.json
+          git commit -m "chore: record eval drift for ${GITHUB_SHA}"
+          git push origin "HEAD:${{ github.head_ref }}"
 
       - name: Stop executor A2A server
         if: always()

@@ -115,6 +115,11 @@ runs, even if the eval step failed - so concurrent CI runs on stacked PRs
 never delete each other's in-flight items, and the dedicated demo
 workspace never accumulates leftover issues.
 
+Each run's score also gets committed back to `eval/drift_log.json` on the
+PR branch (keyed by commit SHA), so a regression is visible across
+commits in the file's own history, not just as a one-off PR comment that
+scrolls away.
+
 ## Setup
 
 Requires Python >= 3.11.
