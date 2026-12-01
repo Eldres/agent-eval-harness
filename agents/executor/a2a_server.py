@@ -102,3 +102,11 @@ def build_app(base_url: str) -> FastAPI:
         app, agent_card_routes=agent_card_routes, jsonrpc_routes=jsonrpc_routes
     )
     return app
+
+
+if __name__ == "__main__":
+    import uvicorn
+
+    # Matches agents/planner/graph.py's EXECUTOR_BASE_URL.
+    host, port = "127.0.0.1", 9000
+    uvicorn.run(build_app(f"http://{host}:{port}"), host=host, port=port)

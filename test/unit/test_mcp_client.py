@@ -110,3 +110,35 @@ async def test_create_backlog_item_requests_write_scoped_token_and_calls_the_rea
         "create_backlog_item",
         {"vendedToken": "fake-token", "teamId": "team1", "fields": {"title": "x"}},
     )
+
+
+async def test_create_backlog_item_tags_the_title_with_ci_run_tag_when_set(
+    mock_vending, monkeypatch
+):
+    monkeypatch.setenv("CI_RUN_TAG", "abc123")
+    mock_call_tool = AsyncMock(return_value={"id": "i1", "title": "x [ci:abc123]"})
+    monkeypatch.setattr(mcp_client, "_call_tool", mock_call_tool)
+
+    await mcp_client.create_backlog_item("team1", {"title": "x"})
+
+    mock_call_tool.assert_called_once_with(
+        mcp_client.LINEAR_MCP_URL,
+        "create_backlog_item",
+        {"vendedToken": "fake-token", "teamId": "team1", "fields": {"title": "x [ci:abc123]"}},
+    )
+
+
+async def test_create_backlog_item_does_not_tag_when_ci_run_tag_unset(
+    mock_vending, monkeypatch
+):
+    monkeypatch.delenv("CI_RUN_TAG", raising=False)
+    mock_call_tool = AsyncMock(return_value={"id": "i1", "title": "x"})
+    monkeypatch.setattr(mcp_client, "_call_tool", mock_call_tool)
+
+    await mcp_client.create_backlog_item("team1", {"title": "x"})
+
+    mock_call_tool.assert_called_once_with(
+        mcp_client.LINEAR_MCP_URL,
+        "create_backlog_item",
+        {"vendedToken": "fake-token", "teamId": "team1", "fields": {"title": "x"}},
+    )

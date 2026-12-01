@@ -54,9 +54,13 @@ async def fetch_issue(repo: str, issue_id: int) -> Issue:
 
 async def create_backlog_item(team_id: str, fields: dict) -> BacklogItem:
     token = await vend_token(connector="linear", scope="write")
+    tagged_fields = dict(fields)
+    run_tag = os.environ.get("CI_RUN_TAG")
+    if run_tag:
+        tagged_fields["title"] = f"{tagged_fields['title']} [ci:{run_tag}]"
     content = await _call_tool(
         LINEAR_MCP_URL,
         "create_backlog_item",
-        {"vendedToken": token, "teamId": team_id, "fields": fields},
+        {"vendedToken": token, "teamId": team_id, "fields": tagged_fields},
     )
-    return BacklogItem(id=content.get("id", ""), fields=fields)
+    return BacklogItem(id=content.get("id", ""), fields=tagged_fields)
