@@ -150,9 +150,7 @@ python -m eval.ci_gate
 
 ## Results
 
-No CI run has completed against the real deployed connector platform yet
-- the GitHub connector's OAuth setup is still being finished on the
-platform side, which the executor's `fetch` node needs for every scenario
-regardless of this project's own configuration. `eval/drift_log.json` is
-currently empty. Once a run lands, this section will carry a results
-table generated from it (per-commit `task_completion_rate` over time).
+No CI run has completed against the real deployed connector platform yet.
+`eval/drift_log.json` is currently empty. Once a run lands, this section
+will carry a results table generated from it (per-commit
+`task_completion_rate` over time).
