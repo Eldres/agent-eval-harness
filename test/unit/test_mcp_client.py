@@ -1,5 +1,6 @@
 from unittest.mock import AsyncMock
 
+import httpx
 import pytest
 
 import agents.executor.mcp_client as mcp_client
@@ -12,18 +13,100 @@ def mock_vending(monkeypatch):
     return mock
 
 
-@pytest.fixture
-def mock_mcp(monkeypatch):
-    mock = AsyncMock(return_value={"title": "x", "body": "y"})
-    monkeypatch.setattr(mcp_client, "_call_tool", mock)
-    return mock
+async def test_vend_token_includes_user_id_in_the_request_body(monkeypatch):
+    monkeypatch.setenv("CONNECTOR_VENDING_URL", "https://example.com/vend")
+    monkeypatch.setenv("VENDING_USER_ID", "eval-harness")
+
+    captured = {}
+
+    class FakeResponse:
+        def raise_for_status(self):
+            pass
+
+        def json(self):
+            return {"token": "real-token"}
+
+    class FakeAsyncClient:
+        async def __aenter__(self):
+            return self
+
+        async def __aexit__(self, *args):
+            return None
+
+        async def post(self, url, json):
+            captured["url"] = url
+            captured["json"] = json
+            return FakeResponse()
+
+    monkeypatch.setattr(httpx, "AsyncClient", lambda: FakeAsyncClient())
+
+    token = await mcp_client.vend_token(connector="linear", scope="write")
+
+    assert token == "real-token"
+    assert captured["json"] == {"userId": "eval-harness", "connector": "linear", "scope": "write"}
 
 
-async def test_fetch_issue_requests_read_scoped_token(mock_mcp, mock_vending):
-    await mcp_client.fetch_issue("org/repo", 1)
+async def test_call_tool_parses_the_real_mcp_text_content_shape(monkeypatch):
+    import json
+
+    from mcp.types import CallToolResult, TextContent
+
+    real_result = CallToolResult(
+        content=[TextContent(type="text", text=json.dumps({"id": "i1", "title": "x"}))]
+    )
+
+    class FakeClient:
+        async def __aenter__(self):
+            return self
+
+        async def __aexit__(self, *args):
+            return None
+
+        async def call_tool(self, name, arguments):
+            return real_result
+
+    monkeypatch.setattr(mcp_client, "Client", lambda transport: FakeClient())
+    monkeypatch.setattr(mcp_client, "streamable_http_client", lambda url: None)
+
+    result = await mcp_client._call_tool("http://example.com", "some_tool", {})
+
+    assert result == {"id": "i1", "title": "x"}
+
+
+async def test_fetch_issue_requests_read_scoped_token_and_calls_the_real_tool_shape(
+    mock_vending, monkeypatch
+):
+    mock_call_tool = AsyncMock(
+        return_value=[
+            {"number": 1, "title": "x", "body": "y"},
+            {"number": 2, "title": "other", "body": "z"},
+        ]
+    )
+    monkeypatch.setattr(mcp_client, "_call_tool", mock_call_tool)
+
+    issue = await mcp_client.fetch_issue("org/repo", 1)
+
     mock_vending.assert_called_with(connector="github", scope="read")
+    mock_call_tool.assert_called_once_with(
+        mcp_client.GITHUB_MCP_URL,
+        "list_open_issues",
+        {"vendedToken": "fake-token", "repo": "org/repo"},
+    )
+    assert issue.title == "x"
+    assert issue.body == "y"
 
 
-async def test_create_backlog_item_requests_write_scoped_token(mock_mcp, mock_vending):
+async def test_create_backlog_item_requests_write_scoped_token_and_calls_the_real_tool_shape(
+    mock_vending, monkeypatch
+):
+    mock_call_tool = AsyncMock(return_value={"id": "i1", "title": "x"})
+    monkeypatch.setattr(mcp_client, "_call_tool", mock_call_tool)
+
     await mcp_client.create_backlog_item("team1", {"title": "x"})
+
     mock_vending.assert_called_with(connector="linear", scope="write")
+    mock_call_tool.assert_called_once_with(
+        mcp_client.LINEAR_MCP_URL,
+        "create_backlog_item",
+        {"vendedToken": "fake-token", "teamId": "team1", "fields": {"title": "x"}},
+    )
