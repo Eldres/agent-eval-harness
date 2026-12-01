@@ -153,14 +153,15 @@ platform's GitHub and Linear endpoints reachable):
 python -m eval.ci_gate
 ```
 
-## Status
-
-Test PR open to trigger the CI workflow for the first time (plan Task 9,
-Steps 2-3) - will be removed once confirmed working.
-
 ## Results
 
-No CI run has completed against the real deployed connector platform yet.
-`eval/drift_log.json` is currently empty. Once a run lands, this section
-will carry a results table generated from it (per-commit
-`task_completion_rate` over time).
+| Commit | task_completion_rate |
+|---|---|
+| `99517f4` | 0.00 |
+
+The CI workflow has run for real once, confirming the pipeline executes
+end-to-end and the hard-floor gate correctly fails the job when the rate
+drops below 70%. The 0.00 rate itself traces to the mcp-connector-platform
+project's GitHub connector, whose OAuth exchange isn't fully confirmed
+working yet - every scenario's `fetch_issue` call depends on it. Once
+that's resolved, re-running the eval should show a real rate.
