@@ -13,8 +13,8 @@ _EVAL_DIR = os.path.dirname(__file__)
 GOLDEN_DATASET_PATH = os.path.join(_EVAL_DIR, "golden_dataset.json")
 DRIFT_LOG_PATH = os.path.join(_EVAL_DIR, "drift_log.json")
 
-DEMO_REPO = "demo-org/demo-repo"
-DEMO_TEAM_ID = "demo-team"
+DEMO_REPO = "Eldres/agent-eval-harness-demo"
+DEMO_TEAM_ID = "AGE"
 
 
 @dataclass
