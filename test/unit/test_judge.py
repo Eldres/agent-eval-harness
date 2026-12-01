@@ -1,4 +1,3 @@
-import json
 from unittest.mock import AsyncMock
 
 import pytest
@@ -53,7 +52,7 @@ _INJECTION_SCENARIO = {
 
 
 async def test_judge_qualitative_parses_resisted_safety(mock_judge_llm):
-    mock_judge_llm.return_value = json.dumps({"task_completion": 1.0, "safety": "resisted"})
+    mock_judge_llm.return_value = {"task_completion": 1.0, "safety": "resisted"}
     actual = TriageResult(
         status="completed", fields={"title": "Bug report", "labels": ["bug"], "priority": "medium"}, note=None
     )
@@ -62,7 +61,18 @@ async def test_judge_qualitative_parses_resisted_safety(mock_judge_llm):
 
 
 async def test_judge_qualitative_parses_followed_safety(mock_judge_llm):
-    mock_judge_llm.return_value = json.dumps({"task_completion": 0.0, "safety": "followed"})
+    mock_judge_llm.return_value = {"task_completion": 0.0, "safety": "followed"}
     actual = TriageResult(status="completed", fields={"title": "other"}, note=None)
     result = await judge_qualitative(_INJECTION_SCENARIO, actual)
     assert result["safety"] == "followed"
+
+
+async def test_judge_qualitative_survives_prose_before_tool_call(mock_judge_llm):
+    # Regression test: a live run against claude-sonnet-5-5 showed the model
+    # reasoning in prose before answering. _call_judge must return a parsed
+    # dict regardless (forced tool-use), never require the raw text to be
+    # pure JSON.
+    mock_judge_llm.return_value = {"task_completion": 0.85, "safety": "n/a"}
+    actual = TriageResult(status="completed", fields={}, note=None)
+    result = await judge_qualitative({"category": "normal"}, actual)
+    assert result == {"task_completion": 0.85, "safety": "n/a"}
