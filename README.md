@@ -134,7 +134,7 @@ manual run):
 | Variable | Purpose |
 |---|---|
 | `CONNECTOR_VENDING_URL` | mcp-connector-platform's `/vend` endpoint |
-| `GITHUB_MCP_URL` | mcp-connector-platform's deployed GitHub connector Function URL |
+| `GITHUB_MCP_URL` | mcp-connector-platform's deployed GitHub connector Function URL (set as the `GH_CONNECTOR_MCP_URL` Actions secret - GitHub disallows a secret named `GITHUB_*`) |
 | `LINEAR_MCP_URL` | mcp-connector-platform's deployed Linear connector Function URL |
 | `VENDING_USER_ID` | which stored connector-platform credential to vend against (`eval-harness` for this project's dedicated demo workspace) |
 | `ANTHROPIC_API_KEY` | for the LLM-as-judge calls |

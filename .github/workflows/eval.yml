@@ -12,7 +12,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       CONNECTOR_VENDING_URL: ${{ secrets.CONNECTOR_VENDING_URL }}
-      GITHUB_MCP_URL: ${{ secrets.GITHUB_MCP_URL }}
+      GITHUB_MCP_URL: ${{ secrets.GH_CONNECTOR_MCP_URL }}
       LINEAR_MCP_URL: ${{ secrets.LINEAR_MCP_URL }}
       VENDING_USER_ID: ${{ secrets.VENDING_USER_ID }}
       ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
