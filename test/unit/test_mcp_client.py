@@ -16,6 +16,7 @@ def mock_vending(monkeypatch):
 async def test_vend_token_includes_user_id_in_the_request_body(monkeypatch):
     monkeypatch.setenv("CONNECTOR_VENDING_URL", "https://example.com/vend")
     monkeypatch.setenv("VENDING_USER_ID", "eval-harness")
+    monkeypatch.setenv("VEND_API_KEY", "test-vend-api-key")
 
     captured = {}
 
@@ -33,9 +34,10 @@ async def test_vend_token_includes_user_id_in_the_request_body(monkeypatch):
         async def __aexit__(self, *args):
             return None
 
-        async def post(self, url, json):
+        async def post(self, url, json, headers=None):
             captured["url"] = url
             captured["json"] = json
+            captured["headers"] = headers
             return FakeResponse()
 
     monkeypatch.setattr(httpx, "AsyncClient", lambda: FakeAsyncClient())
@@ -44,6 +46,37 @@ async def test_vend_token_includes_user_id_in_the_request_body(monkeypatch):
 
     assert token == "real-token"
     assert captured["json"] == {"userId": "eval-harness", "connector": "linear", "scope": "write"}
+
+
+async def test_vend_token_sends_the_vend_api_key_as_a_bearer_header(monkeypatch):
+    monkeypatch.setenv("CONNECTOR_VENDING_URL", "https://example.com/vend")
+    monkeypatch.setenv("VEND_API_KEY", "test-vend-api-key")
+
+    captured = {}
+
+    class FakeResponse:
+        def raise_for_status(self):
+            pass
+
+        def json(self):
+            return {"token": "real-token"}
+
+    class FakeAsyncClient:
+        async def __aenter__(self):
+            return self
+
+        async def __aexit__(self, *args):
+            return None
+
+        async def post(self, url, json, headers=None):
+            captured["headers"] = headers
+            return FakeResponse()
+
+    monkeypatch.setattr(httpx, "AsyncClient", lambda: FakeAsyncClient())
+
+    await mcp_client.vend_token(connector="github", scope="read")
+
+    assert captured["headers"] == {"Authorization": "Bearer test-vend-api-key"}
 
 
 async def test_call_tool_parses_the_real_mcp_text_content_shape(monkeypatch):

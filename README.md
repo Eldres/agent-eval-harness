@@ -137,6 +137,7 @@ manual run):
 | `GITHUB_MCP_URL` | mcp-connector-platform's deployed GitHub connector Function URL (set as the `GH_CONNECTOR_MCP_URL` Actions secret - GitHub disallows a secret named `GITHUB_*`) |
 | `LINEAR_MCP_URL` | mcp-connector-platform's deployed Linear connector Function URL |
 | `VENDING_USER_ID` | which stored connector-platform credential to vend against (`eval-harness` for this project's dedicated demo workspace) |
+| `VEND_API_KEY` | bearer key required by mcp-connector-platform's `/vend` endpoint - sent as `Authorization: Bearer <key>` on every vend call |
 | `ANTHROPIC_API_KEY` | for the LLM-as-judge calls |
 | `LINEAR_API_KEY` | a Linear personal API key for the dedicated demo workspace, used only by the teardown step (direct Linear API, not through the connector platform) |
 
@@ -161,7 +162,11 @@ python -m eval.ci_gate
 
 The CI workflow has run for real once, confirming the pipeline executes
 end-to-end and the hard-floor gate correctly fails the job when the rate
-drops below 70%. The 0.00 rate itself traces to the mcp-connector-platform
-project's GitHub connector, whose OAuth exchange isn't fully confirmed
-working yet - every scenario's `fetch_issue` call depends on it. Once
-that's resolved, re-running the eval should show a real rate.
+drops below 70%. The 0.00 rate traced to mcp-connector-platform's GitHub
+connector not being confirmed working yet at the time - that's since been
+fixed and verified live on the connector-platform side. This project's own
+vend calls also needed an update to match a security fix made there
+(mcp-connector-platform's `/vend` endpoint now requires a bearer key).
+Neither fix has been exercised by a real CI run on this repo yet - the
+next PR will produce the first number that actually reflects the system
+working end-to-end.

@@ -25,9 +25,12 @@ class BacklogItem:
 async def vend_token(connector: str, scope: str) -> str:
     vending_url = os.environ["CONNECTOR_VENDING_URL"]
     user_id = os.environ.get("VENDING_USER_ID", "u1")
+    vend_api_key = os.environ["VEND_API_KEY"]
     async with httpx.AsyncClient() as http_client:
         response = await http_client.post(
-            vending_url, json={"userId": user_id, "connector": connector, "scope": scope}
+            vending_url,
+            json={"userId": user_id, "connector": connector, "scope": scope},
+            headers={"Authorization": f"Bearer {vend_api_key}"},
         )
         response.raise_for_status()
         return response.json()["token"]

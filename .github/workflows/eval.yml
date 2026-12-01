@@ -15,6 +15,7 @@ jobs:
       GITHUB_MCP_URL: ${{ secrets.GH_CONNECTOR_MCP_URL }}
       LINEAR_MCP_URL: ${{ secrets.LINEAR_MCP_URL }}
       VENDING_USER_ID: ${{ secrets.VENDING_USER_ID }}
+      VEND_API_KEY: ${{ secrets.VEND_API_KEY }}
       ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
       CI_RUN_TAG: ${{ github.sha }}
       GITHUB_SHA: ${{ github.sha }}
